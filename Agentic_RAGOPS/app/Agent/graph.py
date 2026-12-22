@@ -165,12 +165,25 @@ class AgenticRag:
                 Answer:"""
         )
 
-        answer = (answer_prompt | self.llm | self.parser).invoke({
+        answer_chain = answer_prompt | self.llm | self.parser
+
+        print("\nFinal Answer:\n")
+
+        answer = ""
+
+        for chunk in answer_chain.stream({
             "question": state["question"],
             "tool_output": state["tool_output"]
-        })
-        print("GENERATED TOOL ANSWER:", answer)
-        return {"route": state["route"],"answer": answer}
+        }):
+            print(chunk, end="", flush=True)
+            answer += chunk
+
+        print("\n")
+
+        return {
+            "route": state["route"],
+            "answer": answer
+        }
 
     def build_graph(self):
 

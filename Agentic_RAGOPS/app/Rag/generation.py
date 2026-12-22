@@ -46,9 +46,18 @@ class RAGGenerations:
     
     def generate_answer(self, question, documents):
         context = self.format_context(documents)
-        response = self.rag_chain.invoke({
+
+        print("\nFinal Answer:\n")
+
+        response = ""
+
+        for chunk in self.rag_chain.stream({
             "context": context,
             "question": question
-        })
+        }):
+            print(chunk, end="", flush=True)
+            response += chunk
+
+        print("\n")
 
         return response

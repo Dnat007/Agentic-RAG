@@ -8,7 +8,6 @@ from app.Rag.reranker import DocumentReRanker
 from app.Rag.generation import RAGGenerations
 
 from app.Agent.graph import AgenticRag
-
 from langchain_community.vectorstores import FAISS
 from pathlib import Path
 
@@ -16,7 +15,6 @@ from pathlib import Path
 def main():
     validate_config()
 
-    # 2. Load and process PDF documents
     ingestion = DocumentIngestion()
     pdf_files = list(Path("Agentic_RAGOPS/data/raw").glob("*.pdf"))
 
@@ -26,18 +24,15 @@ def main():
     all_chunks = []
 
     for pdf_path in pdf_files:
-        print(f"Processing: {pdf_path.name}")
-
+        # print(f"Processing: {pdf_path.name}")
         chunks = ingestion.process_document(str(pdf_path))
         all_chunks.extend(chunks)
 
     print(f"Total chunks: {len(all_chunks)}")
 
-    # 3. Initialize embeddings
     embedding_model = EmbeddingModel()
     embeddings = embedding_model.get_embedding()
 
-    # 4. Create or load FAISS index
     vectorstore_manager = VectorStoreManager(embeddings)
 
     if (INDEX_DIR / "index.faiss").exists():
@@ -59,7 +54,6 @@ def main():
             save_path=str(INDEX_DIR)
         )
 
-    # 5. Initialize Hybrid Retriever
     retriever = HybridRetriever(
         chunks=all_chunks,
         vectorstore=vectorstore
@@ -75,7 +69,6 @@ def main():
 
     print("\nAgentic RAG is ready!")
 
-    # 9. Accept user queries
     while True:
 
         question = input("\nEnter your question (or type 'exit'): ")
@@ -89,17 +82,18 @@ def main():
             continue
 
         result = agentic_rag.invoke(question)
-        print("\nFinal Answer:")
-        print(result["answer"])
+        # print("\nFinal Answer:")
+        # print(result["route"])
 
-        print("\nExecution Route:")
-        print(result["route"])
+        # print("\nExecution Route:")
+        # print(result["route"])
 
         if result["route"] == "rag":
-            print("\nRetrieved Sources:")
+            pass
+            # print("\nRetrieved RAG Sources:")
 
-            for document in result["source_documents"]:
-                print(document.metadata)
+            # for document in result["source_documents"]:
+            #     print(document.metadata)
 
         else:
             print("\nFallback Tool Output:")
