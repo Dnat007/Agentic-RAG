@@ -6,7 +6,7 @@ from pathlib import Path
 
 class SemanticCache:
 
-    def __init__(self, embeddings, threshold=0.90):
+    def __init__(self, embeddings, threshold=0.86):
         self.embeddings = embeddings
         self.threshold = threshold
         self.cache_dir = Path("data/cache")

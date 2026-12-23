@@ -70,10 +70,20 @@ class AgenticRag:
     
     # RAG Answer
     def rag_answer_node(self, state):
+        cache_answer = self.semantic_cache.search(state['question'])
+        if cache_answer is not None:
+            print("cache hit")
+            return {
+            "route": "rag",
+            "answer": cache_answer
+            }  
+        
         answer = self.generator.generate_answer(
             question=state["question"],
             documents=state["retrieved_documents"]
         )
+        
+        self.semantic_cache.store(state["question"],answer)
 
         return {"route": "rag",
                 "answer": answer}
@@ -216,22 +226,22 @@ class AgenticRag:
 
     # Run Agent
     def invoke(self, question):
-        cache_answer = self.semantic_cache.search(question)
+        # cache_answer = self.semantic_cache.search(question)
         
-        if cache_answer is not None:
-            print("cache found")
-            print(cache_answer)
+        # if cache_answer is not None:
+        #     print("cache found")
+        #     print(cache_answer)
             
-            return {
-                "question": question,
-                "answer": cache_answer,
-                "route": "semantic_cache",
-                "retrieved_documents": [],
-                "source_documents": [],
-                "tool_output": ""
-            }
+        #     return {
+        #         "question": question,
+        #         "answer": cache_answer,
+        #         "route": "semantic_cache",
+        #         "retrieved_documents": [],
+        #         "source_documents": [],
+        #         "tool_output": ""
+        #     }
             
-        print('cache miss')         
+        # print('cache miss')         
             
         initial_state = {
             "question": question,
@@ -246,7 +256,7 @@ class AgenticRag:
         }
 
         result =self.workflow.invoke(initial_state)
-        self.semantic_cache.store(question=question,answer=result["answer"])
+        # self.semantic_cache.store(question=question,answer=result["answer"])
         return result
 # Node = What to do 
 # edge = What to do next 
