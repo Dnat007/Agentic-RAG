@@ -26,7 +26,6 @@ class AgenticRag:
     def rag_retrieval_node(self,state):
         
         documents = self.retriever.hybrid_search(state["question"])
-        
         reranked_documents = self.reranker.reranker_documents(query=state["question"],documents=documents,)
         
         context = self.generator.format_context(reranked_documents)
@@ -226,23 +225,6 @@ class AgenticRag:
 
     # Run Agent
     def invoke(self, question):
-        # cache_answer = self.semantic_cache.search(question)
-        
-        # if cache_answer is not None:
-        #     print("cache found")
-        #     print(cache_answer)
-            
-        #     return {
-        #         "question": question,
-        #         "answer": cache_answer,
-        #         "route": "semantic_cache",
-        #         "retrieved_documents": [],
-        #         "source_documents": [],
-        #         "tool_output": ""
-        #     }
-            
-        # print('cache miss')         
-            
         initial_state = {
             "question": question,
             "retrieved_documents": [],
@@ -256,7 +238,7 @@ class AgenticRag:
         }
 
         result =self.workflow.invoke(initial_state)
-        # self.semantic_cache.store(question=question,answer=result["answer"])
         return result
+    
 # Node = What to do 
 # edge = What to do next 
