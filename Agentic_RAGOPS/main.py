@@ -10,7 +10,7 @@ from app.Rag.generation import RAGGenerations
 from app.Agent.graph import AgenticRag
 from langchain_community.vectorstores import FAISS
 from pathlib import Path
-
+from app.cache.semantic_cache import SemanticCache
 
 def main():
     validate_config()
@@ -32,7 +32,7 @@ def main():
 
     embedding_model = EmbeddingModel()
     embeddings = embedding_model.get_embedding()
-
+    cache = SemanticCache(embeddings=embeddings)
     vectorstore_manager = VectorStoreManager(embeddings)
 
     if (INDEX_DIR / "index.faiss").exists():
@@ -54,17 +54,16 @@ def main():
             save_path=str(INDEX_DIR)
         )
 
-    retriever = HybridRetriever(
-        chunks=all_chunks,
-        vectorstore=vectorstore
-    )
+    retriever = HybridRetriever(chunks=all_chunks,vectorstore=vectorstore)
     reranker = DocumentReRanker()
     generator = RAGGenerations()
 
+    
     agentic_rag = AgenticRag(
         retriever=retriever,
         reranker=reranker,
-        generator=generator
+        generator=generator,
+        semantic_cache= cache
     )
 
     print("\nAgentic RAG is ready!")

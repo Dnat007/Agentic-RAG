@@ -11,10 +11,12 @@ from app.Agent.tools import Fallbackstools
 
 class AgenticRag:
     
-    def __init__(self,retriever,reranker,generator):
+    def __init__(self,retriever,reranker,generator,semantic_cache):
         self.retriever = retriever
         self.reranker = reranker
         self.generator = generator
+        self.semantic_cache = semantic_cache
+        
         
         self.tools = Fallbackstools()
         self.llm = ChatOpenAI(api_key=OPENAI_API_KEY,model = LLM_MODEL)
@@ -205,7 +207,7 @@ class AgenticRag:
             }
         )
 
-        workflow.add_edge("rag_answer",END)
+        workflow.add_edge("rag_answer",END) 
         workflow.add_edge("tool_decision","execute_tool")
         workflow.add_edge("execute_tool","tool_answer")
         workflow.add_edge("tool_answer",END)
@@ -214,6 +216,23 @@ class AgenticRag:
 
     # Run Agent
     def invoke(self, question):
+        cache_answer = self.semantic_cache.search(question)
+        
+        if cache_answer is not None:
+            print("cache found")
+            print(cache_answer)
+            
+            return {
+                "question": question,
+                "answer": cache_answer,
+                "route": "semantic_cache",
+                "retrieved_documents": [],
+                "source_documents": [],
+                "tool_output": ""
+            }
+            
+        print('cache miss')         
+            
         initial_state = {
             "question": question,
             "retrieved_documents": [],
@@ -226,6 +245,8 @@ class AgenticRag:
             "source_documents": []
         }
 
-        return self.workflow.invoke(initial_state)
+        result =self.workflow.invoke(initial_state)
+        self.semantic_cache.store(question=question,answer=result["answer"])
+        return result
 # Node = What to do 
 # edge = What to do next 
